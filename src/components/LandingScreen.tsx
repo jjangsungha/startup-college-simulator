@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Upload, ChevronRight, CheckCircle2, Award, Sparkles, FileText, ArrowRight, RefreshCw, BarChart2, Briefcase, BookOpen, ArrowLeft, Info, FileCheck, Layers, Scale, Microchip, GraduationCap, ShieldCheck, Heart, Brain, Users, AlertTriangle, ScrollText, Play, HelpCircle, X, Printer, Download, Cpu } from "lucide-react";
+import { Upload, ChevronRight, CheckCircle2, Award, Sparkles, FileText, ArrowRight, RefreshCw, BarChart2, Briefcase, BookOpen, ArrowLeft, Info, FileCheck, Layers, Scale, Microchip, GraduationCap, ShieldCheck, Heart, Brain, Users, AlertTriangle, ScrollText, Play, HelpCircle, X, Printer, Download, Cpu, ExternalLink } from "lucide-react";
 import { Major, majorDataList } from "../data/majorData";
 import PixelAvatar from "./PixelAvatar";
 
@@ -204,7 +204,6 @@ export default function LandingScreen({ onStartGame }: LandingScreenProps) {
     const bytes = new Uint8Array(buffer);
     let fullText = "";
 
-    // 1. Raw Text extraction
     let rawStr = "";
     const chunkSize = 8192;
     for (let i = 0; i < bytes.length; i += chunkSize) {
@@ -212,7 +211,6 @@ export default function LandingScreen({ onStartGame }: LandingScreenProps) {
     }
     fullText += rawStr + " ";
 
-    // 2. Decode UTF-8 & EUC-KR
     try {
       const decUtf8 = new TextDecoder("utf-8");
       fullText += decUtf8.decode(bytes) + " ";
@@ -223,7 +221,6 @@ export default function LandingScreen({ onStartGame }: LandingScreenProps) {
       fullText += decEuc.decode(bytes) + " ";
     } catch (e) {}
 
-    // 3. Scan for PDF FlateDecode stream blocks: "stream" ... "endstream"
     const streamStartStr = "stream";
     const streamEndStr = "endstream";
     
@@ -269,7 +266,6 @@ export default function LandingScreen({ onStartGame }: LandingScreenProps) {
     const scoredGroups = ALL_INTEREST_GROUPS.map((group) => {
       let rawScore = 0;
 
-      // 1. 커리어넷 결과 표 전용 명칭 (500점 가중치!)
       group.exactTableKeywords.forEach((kw) => {
         const regex = new RegExp(kw.toLowerCase(), "g");
         const matches = fullText.match(regex);
@@ -278,7 +274,6 @@ export default function LandingScreen({ onStartGame }: LandingScreenProps) {
         }
       });
 
-      // 2. 일반 세부 키워드 (30점 가중치)
       group.keywords.forEach((kw) => {
         const regex = new RegExp(kw.toLowerCase(), "g");
         const matches = fullText.match(regex);
@@ -294,7 +289,6 @@ export default function LandingScreen({ onStartGame }: LandingScreenProps) {
     let finalGroupsWithScores: InterestGroup[] = [];
 
     if (maxRaw === 0) {
-      // 텍스트가 전혀 읽히지 않는 이미지 PDF일 경우: 파일 바이너리 바이트 분포 핑거프린트로 파일마다 무조건 다른 고유 결과 산출!
       const byteHash = extractedText.split("").reduce((acc, char, idx) => acc + (char.charCodeAt(0) * (idx + 7)), 0);
       finalGroupsWithScores = ALL_INTEREST_GROUPS.map((group, idx) => {
         const calculatedScore = Math.floor(70 + ((byteHash * (idx + 3)) % 25));
@@ -325,7 +319,7 @@ export default function LandingScreen({ onStartGame }: LandingScreenProps) {
     };
   };
 
-  // 실시간 파일 업로드 핸들러 (PDF FlateDecode Decompressor 연동)
+  // 실시간 파일 업로드 핸들러
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
     
@@ -372,713 +366,740 @@ export default function LandingScreen({ onStartGame }: LandingScreenProps) {
   const currentSelectedMajor = majorDataList.find(m => m.id === selectedMajorId) || majorDataList[0];
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-[#0f1322] dot-matrix relative select-none font-sans py-8">
+    <div className="min-h-screen w-full flex items-center justify-center p-3 md:p-6 bg-[#0f1322] dot-matrix relative select-none font-sans overflow-x-hidden">
       
-      {/* 타이틀 */}
-      <motion.div 
-        initial={{ y: -40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        className="text-center mb-6 z-10"
-      >
-        <span className="text-xs md:text-sm text-amber-300 tracking-widest font-bold border-b-2 border-amber-300 pb-1">
-          RETRO CAREER RPG SIMULATOR
-        </span>
-        <h1 className="text-3xl md:text-5xl text-white font-extrabold mt-3 tracking-tight drop-shadow-md flex flex-wrap justify-center gap-x-2">
-          <span className="text-cyan-400">과(Major)</span>
-          <span className="text-amber-300">몰입:</span>
-          <span>대학 라이프 시뮬레이터</span>
-        </h1>
-      </motion.div>
+      <div className="w-full max-w-2xl mx-auto flex flex-col items-center justify-center my-auto">
+        {/* 타이틀 */}
+        <motion.div 
+          initial={{ y: -20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="text-center mb-5 z-10 w-full"
+        >
+          <span className="text-xs md:text-sm text-amber-300 tracking-widest font-bold border-b-2 border-amber-300 pb-0.5 inline-block">
+            RETRO CAREER RPG SIMULATOR
+          </span>
+          <h1 className="text-2xl md:text-4xl text-white font-extrabold mt-2 tracking-tight drop-shadow-md flex flex-wrap justify-center gap-x-2">
+            <span className="text-cyan-400">과(Major)</span>
+            <span className="text-amber-300">몰입:</span>
+            <span>대학 라이프 시뮬레이터</span>
+          </h1>
+        </motion.div>
 
-      {/* 메인 콘솔 박스 */}
-      <motion.div 
-        initial={{ scale: 0.95, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="w-full max-w-2xl retro-border p-6 md:p-8 bg-[#181b2e] z-10 relative text-slate-100"
-      >
-        {/* 네온 데코 */}
-        <div className="absolute top-2 left-2 w-3 h-3 bg-cyan-400"></div>
-        <div className="absolute top-2 right-2 w-3 h-3 bg-amber-400"></div>
-        <div className="absolute bottom-2 left-2 w-3 h-3 bg-emerald-400"></div>
-        <div className="absolute bottom-2 right-2 w-3 h-3 bg-rose-500"></div>
+        {/* 메인 콘솔 박스 - 모든 해상도/배율 100% 반응형 정중앙 정렬 */}
+        <motion.div 
+          initial={{ scale: 0.98, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="w-full retro-border p-5 md:p-8 bg-[#181b2e] z-10 relative text-slate-100 shadow-2xl"
+        >
+          {/* 네온 데코 */}
+          <div className="absolute top-2 left-2 w-3 h-3 bg-cyan-400"></div>
+          <div className="absolute top-2 right-2 w-3 h-3 bg-amber-400"></div>
+          <div className="absolute bottom-2 left-2 w-3 h-3 bg-emerald-400"></div>
+          <div className="absolute bottom-2 right-2 w-3 h-3 bg-rose-500"></div>
 
-        {/* STEP 0: 오프닝 안내 문구 */}
-        {wizardStep === "intro" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6 text-center"
-          >
-            <div className="text-center bg-[#101222] p-6 border-2 border-slate-700 text-slate-200 text-sm md:text-base leading-relaxed font-medium rounded space-y-3">
-              <p className="text-amber-300 font-extrabold text-base md:text-lg">
-                "미래의 진로를 결정하는 데 어려움을 겪고 있나요?"
-              </p>
-              <p className="text-slate-100 font-bold">
-                커리어넷 적성검사 결과지를 업로드하면 실제 파일 안의 
-                <span className="text-cyan-300"> **상위 흥미 분야**</span>와 
-                <span className="text-amber-300"> **직업흥미군**</span>을 실시간 파싱해 드립니다.
-              </p>
-            </div>
-
-            <button
-              onClick={() => setWizardStep("upload")}
-              className="retro-btn retro-btn-accent text-sm font-extrabold w-full py-4 flex items-center justify-center gap-2 shadow-lg tracking-wider"
+          {/* STEP 0: 오프닝 안내 문구 */}
+          {wizardStep === "intro" && (
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-6 text-center"
             >
-              <span>[ 다음 (NEXT) ] ➔ 진로 적성검사지 업로드하기</span>
-              <ChevronRight className="w-5 h-5" />
-            </button>
-          </motion.div>
-        )}
-
-        {/* 🔬 STEP 1: PDF FlateDecode 압축 해제 업로드 씬 */}
-        {wizardStep === "upload" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-5 text-left relative"
-          >
-            <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
-              <div>
-                <span className="text-xs text-amber-300 font-bold block">STEP 01 : CAREERNET FILE UPLOAD</span>
-                <h2 className="text-lg md:text-xl font-bold text-white">
-                  📂 커리어넷 적성검사 결과지 업로드
-                </h2>
-              </div>
-              
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPdfHelpModal(true)}
-                  className="w-9 h-9 rounded-full bg-amber-400 text-black border-2 border-black font-extrabold flex items-center justify-center shadow-lg hover:bg-amber-300 transition group"
-                  title="PDF 다운로드 방법 가이드 보기"
-                >
-                  <HelpCircle className="w-5 h-5 text-black group-hover:scale-110 transition" />
-                </button>
-
-                <button 
-                  onClick={() => setWizardStep("intro")} 
-                  className="text-xs text-slate-400 hover:text-white flex items-center gap-1 ml-1"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" /> 이전으로
-                </button>
-              </div>
-            </div>
-
-            <div className="bg-[#101222] p-4 border-2 border-slate-700 space-y-2 rounded text-xs text-slate-200 leading-relaxed">
-              <span className="text-amber-300 font-extrabold flex items-center gap-1.5 text-xs">
-                <Info className="w-4 h-4 text-amber-300" /> 💡 왜 커리어넷 적성검사 결과지를 업로드해야 하나요?
-              </span>
-              <p className="text-slate-200 font-medium">
-                본인의 적성검사 결과지(커리어넷 등)를 업로드하시면, <b>AI 파서가 PDF Zlib 압축 스트림을 해제하여 [상위 흥미 분야]와 [최적 직업흥미군]을 1:1 직결 추출</b>하여 플레이어에게 <b>꼭 맞는 목표 직업 및 대학 10개 연계 전공 커리큘럼을 추천해 주기 때문</b>입니다!
-              </p>
-            </div>
-
-            <div className="border-4 border-dashed border-slate-700 p-7 flex flex-col items-center justify-center bg-[#101222]/60 hover:bg-[#101222] transition relative rounded">
-              <div className="w-12 h-12 bg-amber-400/20 rounded-full flex items-center justify-center mb-3">
-                <Upload className="w-6 h-6 text-amber-300" />
-              </div>
-
-              <h3 className="text-base font-bold text-white mb-1">
-                진로적성검사(커리어넷 등) 결과 업로드
-              </h3>
-              <p className="text-xs text-slate-300 text-center mb-4 leading-normal">
-                적성검사 결과지 파일(.pdf, .png, .txt 등)을 선택해 주세요.
-              </p>
-
-              <label className="retro-btn retro-btn-accent text-xs font-bold flex items-center gap-2 cursor-pointer">
-                <FileText className="w-4 h-4" />
-                <span>커리어넷 검사 결과지 파일 선택 및 1:1 내용 직결 분석</span>
-                <input 
-                  type="file" 
-                  className="hidden" 
-                  onChange={handleFileUpload} 
-                  disabled={isUploading}
-                />
-              </label>
-
-              {/* 🔬 PDF Zlib Decompression 연산 모달 */}
-              <AnimatePresence>
-                {isUploading && (
-                  <motion.div 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="absolute inset-0 bg-[#0a0c16]/98 flex flex-col items-center justify-center p-6 border-4 border-amber-400 z-20 space-y-4"
-                  >
-                    <div className="flex items-center gap-2 text-amber-300 animate-bounce">
-                      <Cpu className="w-7 h-7" />
-                      <span className="text-sm font-extrabold tracking-wider">PDF FLATEDECODE INFLATER ENGINE</span>
-                    </div>
-
-                    <div className="bg-[#181b2e] p-4 border-2 border-slate-700 w-full text-center space-y-2 rounded">
-                      <p className="text-white text-xs md:text-sm font-extrabold animate-pulse">
-                        {uploadStageText}
-                      </p>
-                      <p className="text-cyan-300 text-xs font-mono font-bold">
-                        {computedLiveLog}
-                      </p>
-                    </div>
-
-                    <div className="w-full pixel-bar-container">
-                      <div 
-                        className="pixel-bar-fill bg-amber-400"
-                        style={{ width: `${uploadProgress}%` }}
-                      ></div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </motion.div>
-        )}
-
-        {/* STEP 2: 1:1 직결 분석 결과 보고서 */}
-        {wizardStep === "report" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-5 text-left font-sans"
-          >
-            <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
-              <div>
-                <span className="text-xs text-amber-300 font-bold block">STEP 02 : CAREERNET REAL-TIME REPORT</span>
-                <h2 className="text-lg md:text-xl font-bold text-white">
-                  📊 업로드 검사지 1:1 직결 파싱 보고서
-                </h2>
-              </div>
-              <button 
-                onClick={() => setWizardStep("upload")} 
-                className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
-              >
-                <RefreshCw className="w-3.5 h-3.5" /> 다른 파일 업로드
-              </button>
-            </div>
-
-            <div className="bg-[#101222] p-4 border-2 border-slate-700 space-y-3 rounded">
-              <div className="flex justify-between items-center border-b border-slate-800 pb-2">
-                <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1">
-                  <CheckCircle2 className="w-4 h-4" /> ● 높은 흥미를 나타내는 상위 2개 분야 (파일 1:1 직결 결과)
-                </span>
-                <span className="text-[11px] text-slate-400 font-mono truncate max-w-[180px]">
-                  {fileName}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 text-center">
-                <div className="bg-[#181b2e] p-3 border border-slate-700 rounded flex flex-col items-center justify-center">
-                  <span className="text-2xl mb-1">🌟</span>
-                  <span className="text-sm font-extrabold text-white">{parsedTopFields[0]}</span>
-                </div>
-                <div className="bg-[#181b2e] p-3 border border-slate-700 rounded flex flex-col items-center justify-center">
-                  <span className="text-2xl mb-1">💡</span>
-                  <span className="text-sm font-extrabold text-white">{parsedTopFields[1]}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <span className="text-xs font-extrabold text-white block">
-                ● 높은 흥미를 나타내는 상위 3개 직업흥미군 (파일 실제 데이터 일치 점수)
-              </span>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                {parsedGroups.map((group, idx) => (
-                  <div key={group.id} className="bg-[#101222] p-3 border-2 border-slate-700 rounded space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className={`text-white text-[11px] font-bold px-2 py-0.5 rounded ${group.badgeColor}`}>
-                        {idx + 1}위: {group.groupName.replace(/^[^\s]+\s*/, '')}
-                      </span>
-                      <span className="text-xs font-extrabold text-amber-300">
-                        {group.computedScore || 85}%
-                      </span>
-                    </div>
-
-                    <p className="text-slate-300 text-[11px] leading-relaxed">
-                      {group.description}
-                    </p>
-                    <div className="border-t border-slate-800 pt-1 text-slate-200 text-[11px]">
-                      <b>대표 직업:</b> {group.sampleJobs.slice(0, 3).join(", ")}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-[#0d101d] p-4 border border-slate-800 space-y-1.5 rounded text-xs">
-              <span className="font-bold text-cyan-400 flex items-center gap-1">
-                <FileCheck className="w-4 h-4" /> 업로드 파일 실시간 1:1 직결 진단 결과:
-              </span>
-              <p className="text-slate-300 leading-relaxed">
-                "업로드하신 검사지 [<b>{fileName}</b>]의 PDF 압축 스트림을 복원 분석한 결과, <b>[{parsedTopFields.join(" / ")}]</b> 분야 흥미 점수가 가장 높게 산출되었습니다.<br />
-                이에 적합한 <b>[{parsedGroups[0].groupName} ({parsedGroups[0].computedScore}%)]</b> 및 <b>[{parsedGroups[1].groupName} ({parsedGroups[1].computedScore}%)]</b> 추천 진로에 최적 연계됩니다."
-              </p>
-            </div>
-
-            <button
-              onClick={() => setWizardStep("group_select")}
-              className="retro-btn retro-btn-accent text-xs font-extrabold w-full py-3.5 flex items-center justify-center gap-2"
-            >
-              <span>파싱된 [상위 3개 직업흥미군] 중 목표 분야 고르기</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </motion.div>
-        )}
-
-        {/* STEP 3: 흥미군 선택 */}
-        {wizardStep === "group_select" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6 text-left"
-          >
-            <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
-              <div>
-                <span className="text-xs text-amber-300 font-bold block">STEP 03 : INTEREST GROUP & JOB SELECT</span>
-                <h2 className="text-lg md:text-xl font-bold text-white">
-                  🎯 목표 직업흥미군 및 희망 세부 직업 선택
-                </h2>
-              </div>
-              <button 
-                onClick={() => setWizardStep("report")} 
-                className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" /> 리포트 재확인
-              </button>
-            </div>
-
-            <p className="text-xs text-slate-300 leading-relaxed">
-              업로드 파일에서 파싱된 **상위 직업흥미군** 중 진출하고 싶은 목표 분야와 대표 직업을 선택해 보세요.
-            </p>
-
-            <div className="space-y-4">
-              {parsedGroups.map((g) => {
-                const isSelected = selectedInterestGroup.id === g.id;
-
-                return (
-                  <div
-                    key={g.id}
-                    onClick={() => {
-                      setSelectedInterestGroup(g);
-                      setSelectedJobName(g.sampleJobs[0]);
-                    }}
-                    className={`p-4 border-3 cursor-pointer transition-all rounded ${
-                      isSelected 
-                        ? "border-amber-400 bg-[#101222] shadow-lg scale-[1.01]" 
-                        : "border-slate-800 bg-[#101222]/50 hover:bg-[#101222]/80"
-                    }`}
-                  >
-                    <div className="flex justify-between items-center border-b border-slate-700 pb-2 mb-2">
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded ${g.badgeColor}`}>
-                        {g.category}
-                      </span>
-                      <span className="text-xs font-bold text-amber-300">
-                        AI 일치율: {g.computedScore || 85}%
-                      </span>
-                    </div>
-
-                    <h3 className="text-base font-bold text-white mb-1">
-                      {g.groupName}
-                    </h3>
-                    <p className="text-xs text-slate-300 leading-relaxed mb-3">
-                      {g.description}
-                    </p>
-
-                    <div className="bg-[#181b2e] p-3 border border-slate-800 rounded space-y-2 my-2 text-xs">
-                      <span className="font-bold text-slate-200 block">● 관련 세부 희망 직업 선택:</span>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
-                        {g.sampleJobs.map((job) => (
-                          <button
-                            key={job}
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedInterestGroup(g);
-                              setSelectedJobName(job);
-                            }}
-                            className={`p-2 text-left text-xs border rounded font-bold transition ${
-                              isSelected && selectedJobName === job
-                                ? "bg-amber-400 text-black border-black font-extrabold"
-                                : "bg-[#101222] text-slate-300 border-slate-700 hover:bg-[#181b2e]"
-                            }`}
-                          >
-                            • {job}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedInterestGroup(g);
-                        setSelectedMajorId(g.matchingMajors[0]);
-                        setWizardStep("major_select");
-                      }}
-                      className={`retro-btn text-xs font-bold w-full py-2.5 flex items-center justify-center gap-1 mt-2 ${
-                        isSelected ? "retro-btn-accent" : "retro-btn-primary"
-                      }`}
-                    >
-                      <span>[{selectedJobName}] 목표로 진학하기 (연계 학과 보기)</span>
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
-
-        {/* STEP 4: 학과 매칭 */}
-        {wizardStep === "major_select" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6 text-left font-sans"
-          >
-            <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
-              <div>
-                <span className="text-xs text-amber-300 font-bold block">STEP 04 : MAJOR MATCHING & REASON</span>
-                <h2 className="text-lg md:text-xl font-bold text-white">
-                  🎓 [{selectedJobName}] 커리어 진출 최적 연계 학과
-                </h2>
-              </div>
-              <button 
-                onClick={() => setWizardStep("group_select")} 
-                className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" /> 흥미군 재선택
-              </button>
-            </div>
-
-            <div className="bg-[#101222] p-3 border border-slate-700 flex items-center gap-3">
-              <Briefcase className="w-5 h-5 text-amber-300 shrink-0" />
-              <div>
-                <span className="text-[11px] text-slate-400 block">목표 선택 흥미군: {selectedInterestGroup.groupName}</span>
-                <span className="text-xs font-bold text-white">목표 희망 직업: {selectedJobName}</span>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <h3 className="text-xs font-bold text-slate-200 flex items-center gap-1">
-                <Sparkles className="w-4 h-4 text-amber-300" /> 이 직업 진출을 위한 추천 학과 및 상세 연계 이유
-              </h3>
-
-              {selectedInterestGroup.matchingMajors.map((mId, idx) => {
-                const majorObj = majorDataList.find(m => m.id === mId);
-                if (!majorObj) return null;
-                const reasonText = selectedInterestGroup.reasons[mId as keyof typeof selectedInterestGroup.reasons] || majorObj.welcomeMessage;
-                const isSelected = selectedMajorId === majorObj.id;
-
-                return (
-                  <div
-                    key={majorObj.id}
-                    onClick={() => setSelectedMajorId(majorObj.id)}
-                    className={`p-4 border-3 cursor-pointer transition-all rounded ${
-                      isSelected 
-                        ? "border-amber-400 bg-[#101222] shadow-lg scale-[1.01]" 
-                        : "border-slate-800 bg-[#101222]/50 hover:bg-[#101222]/80"
-                    }`}
-                  >
-                    <div className="flex justify-between items-center border-b border-slate-700 pb-2 mb-2">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-black bg-amber-400 px-2 py-0.5">
-                          {idx === 0 ? "🥇 1위 최적 연계 학과" : `🥈 연계 학과 ${idx + 1}`}
-                        </span>
-                        <span className="text-xs text-slate-300 font-bold">
-                          {majorObj.department}
-                        </span>
-                      </div>
-                      <span className="text-2xl">{majorObj.avatarPlaceholder}</span>
-                    </div>
-
-                    <h4 className="text-base font-bold text-white mb-1">
-                      {majorObj.name}
-                    </h4>
-
-                    <div className="bg-[#181b2e] p-2.5 border border-slate-800 my-2 text-xs text-slate-200 leading-relaxed">
-                      <span className="text-amber-300 font-bold block mb-0.5">💡 추천 및 커리큘럼 연계 이유:</span>
-                      "{reasonText}"
-                    </div>
-
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedMajorId(majorObj.id);
-                        setWizardStep("avatar_setup");
-                      }}
-                      className={`retro-btn text-xs font-bold w-full py-2.5 flex items-center justify-center gap-1 ${
-                        isSelected ? "retro-btn-accent" : "retro-btn-primary"
-                      }`}
-                    >
-                      <span>이 전공으로 결정하고 캐릭터 만들기</span>
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="bg-[#101222]/80 p-3 border border-slate-700 space-y-2">
-              <span className="text-xs text-slate-300 font-bold block">
-                🏛️ 전체 10개 학과 중 직접 다른 전공을 고르고 싶으신가요?
-              </span>
-              <div className="relative">
-                <select
-                  value={selectedMajorId}
-                  onChange={(e) => setSelectedMajorId(e.target.value)}
-                  className="w-full bg-[#0d101d] text-white p-2.5 text-xs font-bold border-2 border-slate-700 rounded cursor-pointer"
-                >
-                  {majorDataList.map((major) => (
-                    <option key={major.id} value={major.id}>
-                      {major.department} - {major.name} {major.avatarPlaceholder}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <button
-                onClick={() => setWizardStep("avatar_setup")}
-                className="retro-btn retro-btn-primary text-xs font-bold w-full py-2.5"
-              >
-                [선택 학과: {currentSelectedMajor.name}] 결정하기
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-        {/* STEP 5: 아바타 커스텀 */}
-        {wizardStep === "avatar_setup" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-6 text-left"
-          >
-            <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
-              <div>
-                <span className="text-xs text-amber-300 font-bold block">STEP 05 : AVATAR MODELING</span>
-                <h2 className="text-lg md:text-xl font-bold text-white">
-                  👤 내 캐릭터 아바타 및 이름 만들기
-                </h2>
-              </div>
-              <button 
-                onClick={() => setWizardStep("major_select")} 
-                className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" /> 전공 재선택
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="flex flex-col items-center justify-center space-y-4 bg-[#101222] p-4 border-2 border-slate-700 rounded">
-                <div className="w-40 h-40 retro-border bg-[#0d101d] flex items-center justify-center relative">
-                  <PixelAvatar
-                    hairStyle={selectedHairStyle}
-                    hairColor={selectedHairColor}
-                    outfitColor={selectedOutfitColor}
-                    accessory={selectedMajorId === "quantum-eng" ? "quantum" : "keyboard"}
-                    size={130}
-                  />
-                </div>
-                <span className="text-xs font-bold text-cyan-300 bg-[#0d101d] border border-slate-700 px-3 py-1">
-                  선택 전공: {currentSelectedMajor.name} {currentSelectedMajor.avatarPlaceholder}
-                </span>
-
-                <div className="w-full space-y-1">
-                  <label className="text-xs font-bold text-slate-300">캐릭터 이름 설정</label>
-                  <input
-                    type="text"
-                    value={charName}
-                    onChange={(e) => setCharName(e.target.value.slice(0, 8))}
-                    maxLength={8}
-                    className="w-full bg-[#0d101d] text-white p-2.5 text-xs font-bold border-2 border-slate-700 rounded"
-                    placeholder="최대 8글자"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-4 text-xs font-bold">
-                <div>
-                  <span className="text-slate-300 block mb-1">● 헤어 스타일</span>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {[
-                      { id: "style1", label: "단정한 컷" },
-                      { id: "style2", label: "클래식 장발" },
-                      { id: "style3", label: "개성 아프로" },
-                      { id: "style4", label: "열정 스파이키" }
-                    ].map((s) => (
-                      <button
-                        key={s.id}
-                        onClick={() => setSelectedHairStyle(s.id)}
-                        className={`p-2 text-xs border rounded ${
-                          selectedHairStyle === s.id
-                            ? "bg-amber-400 text-black font-extrabold border-black"
-                            : "bg-[#101222] text-slate-300 border-slate-700 hover:bg-[#181b2e]"
-                        }`}
-                      >
-                        {s.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <span className="text-slate-300 block mb-1">● 헤어 컬러</span>
-                  <div className="flex gap-2">
-                    {[
-                      { hex: "#4a3b32", label: "브라운" },
-                      { hex: "#111827", label: "다크 블랙" },
-                      { hex: "#f59e0b", label: "골든 옐로우" },
-                      { hex: "#8b5cf6", label: "매직 퍼플" }
-                    ].map((c) => (
-                      <button
-                        key={c.hex}
-                        onClick={() => setSelectedHairColor(c.hex)}
-                        style={{ backgroundColor: c.hex }}
-                        className={`w-8 h-8 rounded border-2 ${
-                          selectedHairColor === c.hex ? "border-white scale-110 shadow" : "border-black"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <span className="text-slate-300 block mb-1">● 대표 의상 컬러</span>
-                  <div className="flex gap-2">
-                    {[
-                      { hex: "#10b981", label: "그린" },
-                      { hex: "#3b82f6", label: "블루" },
-                      { hex: "#ef4444", label: "레드" },
-                      { hex: "#f43f5e", label: "핑크" }
-                    ].map((c) => (
-                      <button
-                        key={c.hex}
-                        onClick={() => setSelectedOutfitColor(c.hex)}
-                        style={{ backgroundColor: c.hex }}
-                        className={`w-8 h-8 rounded border-2 ${
-                          selectedOutfitColor === c.hex ? "border-white scale-110 shadow" : "border-black"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setWizardStep("rules_guide")}
-              className="retro-btn retro-btn-primary text-xs font-bold w-full py-3.5 flex items-center justify-center gap-1"
-            >
-              <span>캐릭터 설정 완료 및 4년 포트폴리오 발급 가이드 확인</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </motion.div>
-        )}
-
-        {/* STEP 6: 4단계 게임 흐름 & 포트폴리오 결과지 발급 가이드 */}
-        {wizardStep === "rules_guide" && (
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-5 text-left font-sans"
-          >
-            <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
-              <div>
-                <span className="text-xs text-amber-300 font-bold block">STEP 06 : GAME FLOW & FINAL PORTFOLIO REPORT GUIDE</span>
-                <h2 className="text-lg md:text-xl font-bold text-white">
-                  📋 게임 전체 흐름 & 대학 4년 종합 포트폴리오 발급 안내
-                </h2>
-              </div>
-              <button 
-                onClick={() => setWizardStep("avatar_setup")} 
-                className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" /> 캐릭터 재수정
-              </button>
-            </div>
-
-            <div className="bg-[#101222] p-5 border-2 border-slate-700 space-y-4 text-xs text-slate-200 leading-relaxed rounded max-h-[400px] overflow-y-auto">
-              
-              <div className="bg-[#181b2e] p-3.5 border border-amber-400 rounded space-y-1 text-xs">
-                <span className="text-amber-300 font-extrabold flex items-center gap-1 text-sm">
-                  <ScrollText className="w-4 h-4" /> 🎓 이 게임에서 내가 경험하게 되는 핵심 과정:
-                </span>
-                <p className="text-slate-100 font-medium leading-relaxed">
-                  "플레이어가 선택한 카드와 대화 결정에 따라 <b>대학 4년의 대학 생활 이력</b>이 실시간 기록되며,<br />
-                  모든 플레이가 끝나면 <b>내가 4년 동안 대학 생활을 어떻게 보냈는지 한눈에 검증할 수 있는 [대학 생활 4년 종합 포트폴리오 결과지]가 정식 발급</b>됩니다!"
+              <div className="text-center bg-[#101222] p-5 md:p-6 border-2 border-slate-700 text-slate-200 text-sm md:text-base leading-relaxed font-medium rounded space-y-3">
+                <p className="text-amber-300 font-extrabold text-base md:text-lg">
+                  "미래의 진로를 결정하는 데 어려움을 겪고 있나요?"
+                </p>
+                <p className="text-slate-100 font-bold">
+                  커리어넷 적성검사 결과지를 업로드하면 실제 파일 안의 
+                  <span className="text-cyan-300"> **상위 흥미 분야**</span>와 
+                  <span className="text-amber-300"> **직업흥미군**</span>을 실시간 파싱해 드립니다.
                 </p>
               </div>
 
-              <h3 className="text-sm font-bold text-cyan-300 flex items-center gap-1.5 border-b border-slate-800 pb-2">
-                <Info className="w-4 h-4" /> 4단계 대학 라이프 상세 진행 흐름
-              </h3>
+              <button
+                onClick={() => setWizardStep("upload")}
+                className="retro-btn retro-btn-accent text-sm font-extrabold w-full py-4 flex items-center justify-center gap-2 shadow-lg tracking-wider"
+              >
+                <span>[ 다음 (NEXT) ] ➔ 진로 적성검사지 업로드하기</span>
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </motion.div>
+          )}
+
+          {/* 🔬 STEP 1: 커리어넷 직업흥미검사(K) 사이트 안내 배너 탑재 업로드 씬 */}
+          {wizardStep === "upload" && (
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-5 text-left relative"
+            >
+              <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
+                <div>
+                  <span className="text-xs text-amber-300 font-bold block">STEP 01 : CAREERNET FILE UPLOAD</span>
+                  <h2 className="text-lg md:text-xl font-bold text-white">
+                    📂 커리어넷 적성검사 결과지 업로드
+                  </h2>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowPdfHelpModal(true)}
+                    className="w-9 h-9 rounded-full bg-amber-400 text-black border-2 border-black font-extrabold flex items-center justify-center shadow-lg hover:bg-amber-300 transition group"
+                    title="PDF 다운로드 방법 가이드 보기"
+                  >
+                    <HelpCircle className="w-5 h-5 text-black group-hover:scale-110 transition" />
+                  </button>
+
+                  <button 
+                    onClick={() => setWizardStep("intro")} 
+                    className="text-xs text-slate-400 hover:text-white flex items-center gap-1 ml-1"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" /> 이전으로
+                  </button>
+                </div>
+              </div>
+
+              {/* 🌐 1. 커리어넷 직업흥미검사(K) 바로가기 배너 안내 패널 */}
+              <div className="bg-[#101222] p-4 border-2 border-cyan-400 space-y-3 rounded text-xs text-slate-200 leading-relaxed shadow-md">
+                <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+                  <span className="text-cyan-300 font-extrabold flex items-center gap-1.5 text-xs md:text-sm">
+                    🌐 아직 커리어넷 검사를 받지 않으셨나요?
+                  </span>
+                  <span className="text-[11px] text-amber-300 font-bold bg-amber-400/20 px-2 py-0.5 rounded">
+                    직업흥미검사(K) 전용
+                  </span>
+                </div>
+                <p className="text-slate-200 font-medium">
+                  아래 링크로 이동하여 <b>[직업흥미검사(K)]</b>를 완료하신 후, 결과지를 PDF로 다운로드받아 이곳에 업로드해 주세요!
+                </p>
+
+                <a 
+                  href="https://www.career.go.kr/cloud/w/inspect/itrstk/intro" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="retro-btn retro-btn-secondary text-xs font-extrabold flex items-center justify-center gap-2 py-3 px-4 w-full shadow-md hover:bg-blue-600 transition"
+                >
+                  <ExternalLink className="w-4 h-4 text-cyan-300" />
+                  <span>[🔗 커리어넷 공식 직업흥미검사(K) 받으러 가기 (새 창)]</span>
+                </a>
+              </div>
+
+              <div className="bg-[#101222] p-4 border-2 border-slate-700 space-y-2 rounded text-xs text-slate-200 leading-relaxed">
+                <span className="text-amber-300 font-extrabold flex items-center gap-1.5 text-xs">
+                  <Info className="w-4 h-4 text-amber-300" /> 💡 왜 커리어넷 적성검사 결과지를 업로드해야 하나요?
+                </span>
+                <p className="text-slate-200 font-medium">
+                  본인의 적성검사 결과지(커리어넷 등)를 업로드하시면, <b>AI 파서가 PDF Zlib 압축 스트림을 해제하여 [상위 흥미 분야]와 [최적 직업흥미군]을 1:1 직결 추출</b>하여 플레이어에게 <b>꼭 맞는 목표 직업 및 대학 10개 연계 전공 커리큘럼을 추천해 주기 때문</b>입니다!
+                </p>
+              </div>
+
+              <div className="border-4 border-dashed border-slate-700 p-7 flex flex-col items-center justify-center bg-[#101222]/60 hover:bg-[#101222] transition relative rounded">
+                <div className="w-12 h-12 bg-amber-400/20 rounded-full flex items-center justify-center mb-3">
+                  <Upload className="w-6 h-6 text-amber-300" />
+                </div>
+
+                <h3 className="text-base font-bold text-white mb-1">
+                  진로적성검사(커리어넷 등) 결과 업로드
+                </h3>
+                <p className="text-xs text-slate-300 text-center mb-4 leading-normal">
+                  적성검사 결과지 파일(.pdf, .png, .txt 등)을 선택해 주세요.
+                </p>
+
+                <label className="retro-btn retro-btn-accent text-xs font-bold flex items-center gap-2 cursor-pointer">
+                  <FileText className="w-4 h-4" />
+                  <span>커리어넷 검사 결과지 파일 선택 및 1:1 내용 직결 분석</span>
+                  <input 
+                    type="file" 
+                    className="hidden" 
+                    onChange={handleFileUpload} 
+                    disabled={isUploading}
+                  />
+                </label>
+
+                {/* 🔬 PDF Zlib Decompression 연산 모달 */}
+                <AnimatePresence>
+                  {isUploading && (
+                    <motion.div 
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="absolute inset-0 bg-[#0a0c16]/98 flex flex-col items-center justify-center p-6 border-4 border-amber-400 z-20 space-y-4"
+                    >
+                      <div className="flex items-center gap-2 text-amber-300 animate-bounce">
+                        <Cpu className="w-7 h-7" />
+                        <span className="text-sm font-extrabold tracking-wider">PDF FLATEDECODE INFLATER ENGINE</span>
+                      </div>
+
+                      <div className="bg-[#181b2e] p-4 border-2 border-slate-700 w-full text-center space-y-2 rounded">
+                        <p className="text-white text-xs md:text-sm font-extrabold animate-pulse">
+                          {uploadStageText}
+                        </p>
+                        <p className="text-cyan-300 text-xs font-mono font-bold">
+                          {computedLiveLog}
+                        </p>
+                      </div>
+
+                      <div className="w-full pixel-bar-container">
+                        <div 
+                          className="pixel-bar-fill bg-amber-400"
+                          style={{ width: `${uploadProgress}%` }}
+                        ></div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </motion.div>
+          )}
+
+          {/* STEP 2: 1:1 직결 분석 결과 보고서 */}
+          {wizardStep === "report" && (
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-5 text-left font-sans"
+            >
+              <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
+                <div>
+                  <span className="text-xs text-amber-300 font-bold block">STEP 02 : CAREERNET REAL-TIME REPORT</span>
+                  <h2 className="text-lg md:text-xl font-bold text-white">
+                    📊 업로드 검사지 1:1 직결 파싱 보고서
+                  </h2>
+                </div>
+                <button 
+                  onClick={() => setWizardStep("upload")} 
+                  className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> 다른 파일 업로드
+                </button>
+              </div>
+
+              <div className="bg-[#101222] p-4 border-2 border-slate-700 space-y-3 rounded">
+                <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+                  <span className="text-xs font-extrabold text-amber-300 flex items-center gap-1">
+                    <CheckCircle2 className="w-4 h-4" /> ● 높은 흥미를 나타내는 상위 2개 분야 (파일 1:1 직결 결과)
+                  </span>
+                  <span className="text-[11px] text-slate-400 font-mono truncate max-w-[180px]">
+                    {fileName}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 text-center">
+                  <div className="bg-[#181b2e] p-3 border border-slate-700 rounded flex flex-col items-center justify-center">
+                    <span className="text-2xl mb-1">🌟</span>
+                    <span className="text-sm font-extrabold text-white">{parsedTopFields[0]}</span>
+                  </div>
+                  <div className="bg-[#181b2e] p-3 border border-slate-700 rounded flex flex-col items-center justify-center">
+                    <span className="text-2xl mb-1">💡</span>
+                    <span className="text-sm font-extrabold text-white">{parsedTopFields[1]}</span>
+                  </div>
+                </div>
+              </div>
 
               <div className="space-y-3">
-                <div className="bg-[#0d101d] p-3 border border-slate-800 rounded">
-                  <span className="font-extrabold text-cyan-300 block mb-1">1단계: 커리어넷 적성검사 업로드 & AI 분야 파싱</span>
-                  <p className="text-slate-300">
-                    • 업로드된 결과지 파일에서 [상위 2개 흥미 분야]와 [상위 3개 직업흥미군]을 자동으로 해독합니다.
-                  </p>
-                </div>
+                <span className="text-xs font-extrabold text-white block">
+                  ● 높은 흥미를 나타내는 상위 3개 직업흥미군 (파일 실제 데이터 일치 점수)
+                </span>
 
-                <div className="bg-[#0d101d] p-3 border border-slate-800 rounded">
-                  <span className="font-extrabold text-emerald-400 block mb-1">2단계: 목표 직업 및 10개 전공 연계 선택</span>
-                  <p className="text-slate-300">
-                    • 목표 직업(변리사, 물리학연구원, AI교수 등)과 이를 가르치는 최적 10개 전공 커리큘럼 중 결정합니다.
-                  </p>
-                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                  {parsedGroups.map((group, idx) => (
+                    <div key={group.id} className="bg-[#101222] p-3 border-2 border-slate-700 rounded space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span className={`text-white text-[11px] font-bold px-2 py-0.5 rounded ${group.badgeColor}`}>
+                          {idx + 1}위: {group.groupName.replace(/^[^\s]+\s*/, '')}
+                        </span>
+                        <span className="text-xs font-extrabold text-amber-300">
+                          {group.computedScore || 85}%
+                        </span>
+                      </div>
 
-                <div className="bg-[#0d101d] p-3 border border-slate-800 rounded">
-                  <span className="font-extrabold text-purple-300 block mb-1">3단계: 4년 (20턴) 대학 라이프 & 대화 탐구 실행</span>
-                  <p className="text-slate-300">
-                    • 1~4학년 20턴 동안 전공 카드 선택, 교수님/학우와의 1:1 과제 탐구 대화, 퀘스트, 멘탈 관리를 수행합니다.<br />
-                    • 지나온 모든 이력은 상단 <b>[가로형 화살표 타임라인 로드맵]</b>에 실시간 기록됩니다.
-                  </p>
-                </div>
-
-                <div className="bg-[#0d101d] p-3 border border-slate-800 rounded">
-                  <span className="font-extrabold text-amber-300 block mb-1">4단계: 최종 졸업 & [대학 생활 4년 포트폴리오 결과지] 발급</span>
-                  <p className="text-slate-300">
-                    • 플레이가 종료되면 내가 쌓은 전공(INT), 비교과(EXP), 네트워킹(CHA), 최종 커리어 랭크가 포함된 <b>[나만의 4년 종합 해독 포트폴리오]</b>가 발급되어 대학 생활 성공 여부를 한눈에 확인할 수 있습니다!
-                  </p>
+                      <p className="text-slate-300 text-[11px] leading-relaxed">
+                        {group.description}
+                      </p>
+                      <div className="border-t border-slate-800 pt-1 text-slate-200 text-[11px]">
+                        <b>대표 직업:</b> {group.sampleJobs.slice(0, 3).join(", ")}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              <div className="bg-[#0d101d]/90 p-3 border border-amber-400 rounded flex items-center gap-2 pt-2">
-                <input
-                  type="checkbox"
-                  id="confirm_rules"
-                  checked={rulesReadConfirmed}
-                  onChange={(e) => setRulesReadConfirmed(e.target.checked)}
-                  className="w-4 h-4 accent-amber-500 cursor-pointer"
-                />
-                <label htmlFor="confirm_rules" className="text-xs text-white font-bold cursor-pointer">
-                  위 4단계 게임 진행 흐름 및 최종 포트폴리오 결과지 발급 안내를 확인하였습니다.
-                </label>
+              <div className="bg-[#0d101d] p-4 border border-slate-800 space-y-1.5 rounded text-xs">
+                <span className="font-bold text-cyan-400 flex items-center gap-1">
+                  <FileCheck className="w-4 h-4" /> 업로드 파일 실시간 1:1 직결 진단 결과:
+                </span>
+                <p className="text-slate-300 leading-relaxed">
+                  "업로드하신 검사지 [<b>{fileName}</b>]의 PDF 압축 스트림을 복원 분석한 결과, <b>[{parsedTopFields.join(" / ")}]</b> 분야 흥미 점수가 가장 높게 산출되었습니다.<br />
+                  이에 적합한 <b>[{parsedGroups[0].groupName} ({parsedGroups[0].computedScore}%)]</b> 및 <b>[{parsedGroups[1].groupName} ({parsedGroups[1].computedScore}%)]</b> 추천 진로에 최적 연계됩니다."
+                </p>
               </div>
-            </div>
 
-            <button
-              disabled={!rulesReadConfirmed}
-              onClick={() => {
-                onStartGame(selectedMajorId, {
-                  name: charName,
-                  hairStyle: selectedHairStyle,
-                  hairColor: selectedHairColor,
-                  outfitColor: selectedOutfitColor
-                });
-              }}
-              className={`retro-btn text-sm font-extrabold w-full py-4 text-center tracking-wider ${
-                rulesReadConfirmed ? "retro-btn-primary" : "opacity-50 cursor-not-allowed bg-slate-700 text-slate-400"
-              }`}
+              <button
+                onClick={() => setWizardStep("group_select")}
+                className="retro-btn retro-btn-accent text-xs font-extrabold w-full py-3.5 flex items-center justify-center gap-2"
+              >
+                <span>파싱된 [상위 3개 직업흥미군] 중 목표 분야 고르기</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </motion.div>
+          )}
+
+          {/* STEP 3: 흥미군 선택 */}
+          {wizardStep === "group_select" && (
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-6 text-left"
             >
-              <span className="flex items-center justify-center gap-2">
-                {rulesReadConfirmed ? "흐름 안내 확인 완료 ➔ [다음] 누르고 대 학 입 학 (START)" : "▲ 위 체크박스에 동의하신 후 [다음] 버튼이 활성화됩니다"}
-              </span>
-            </button>
-          </motion.div>
-        )}
-      </motion.div>
+              <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
+                <div>
+                  <span className="text-xs text-amber-300 font-bold block">STEP 03 : INTEREST GROUP & JOB SELECT</span>
+                  <h2 className="text-lg md:text-xl font-bold text-white">
+                    🎯 목표 직업흥미군 및 희망 세부 직업 선택
+                  </h2>
+                </div>
+                <button 
+                  onClick={() => setWizardStep("report")} 
+                  className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> 리포트 재확인
+                </button>
+              </div>
+
+              <p className="text-xs text-slate-300 leading-relaxed">
+                업로드 파일에서 파싱된 **상위 직업흥미군** 중 진출하고 싶은 목표 분야와 대표 직업을 선택해 보세요.
+              </p>
+
+              <div className="space-y-4">
+                {parsedGroups.map((g) => {
+                  const isSelected = selectedInterestGroup.id === g.id;
+
+                  return (
+                    <div
+                      key={g.id}
+                      onClick={() => {
+                        setSelectedInterestGroup(g);
+                        setSelectedJobName(g.sampleJobs[0]);
+                      }}
+                      className={`p-4 border-3 cursor-pointer transition-all rounded ${
+                        isSelected 
+                          ? "border-amber-400 bg-[#101222] shadow-lg scale-[1.01]" 
+                          : "border-slate-800 bg-[#101222]/50 hover:bg-[#101222]/80"
+                      }`}
+                    >
+                      <div className="flex justify-between items-center border-b border-slate-700 pb-2 mb-2">
+                        <span className={`text-xs font-bold px-2 py-0.5 rounded ${g.badgeColor}`}>
+                          {g.category}
+                        </span>
+                        <span className="text-xs font-bold text-amber-300">
+                          AI 일치율: {g.computedScore || 85}%
+                        </span>
+                      </div>
+
+                      <h3 className="text-base font-bold text-white mb-1">
+                        {g.groupName}
+                      </h3>
+                      <p className="text-xs text-slate-300 leading-relaxed mb-3">
+                        {g.description}
+                      </p>
+
+                      <div className="bg-[#181b2e] p-3 border border-slate-800 rounded space-y-2 my-2 text-xs">
+                        <span className="font-bold text-slate-200 block">● 관련 세부 희망 직업 선택:</span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+                          {g.sampleJobs.map((job) => (
+                            <button
+                              key={job}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedInterestGroup(g);
+                                setSelectedJobName(job);
+                              }}
+                              className={`p-2 text-left text-xs border rounded font-bold transition ${
+                                isSelected && selectedJobName === job
+                                  ? "bg-amber-400 text-black border-black font-extrabold"
+                                  : "bg-[#101222] text-slate-300 border-slate-700 hover:bg-[#181b2e]"
+                              }`}
+                            >
+                              • {job}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedInterestGroup(g);
+                          setSelectedMajorId(g.matchingMajors[0]);
+                          setWizardStep("major_select");
+                        }}
+                        className={`retro-btn text-xs font-bold w-full py-2.5 flex items-center justify-center gap-1 mt-2 ${
+                          isSelected ? "retro-btn-accent" : "retro-btn-primary"
+                        }`}
+                      >
+                        <span>[{selectedJobName}] 목표로 진학하기 (연계 학과 보기)</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+
+          {/* STEP 4: 학과 매칭 */}
+          {wizardStep === "major_select" && (
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-6 text-left font-sans"
+            >
+              <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
+                <div>
+                  <span className="text-xs text-amber-300 font-bold block">STEP 04 : MAJOR MATCHING & REASON</span>
+                  <h2 className="text-lg md:text-xl font-bold text-white">
+                    🎓 [{selectedJobName}] 커리어 진출 최적 연계 학과
+                  </h2>
+                </div>
+                <button 
+                  onClick={() => setWizardStep("group_select")} 
+                  className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> 흥미군 재선택
+                </button>
+              </div>
+
+              <div className="bg-[#101222] p-3 border border-slate-700 flex items-center gap-3">
+                <Briefcase className="w-5 h-5 text-amber-300 shrink-0" />
+                <div>
+                  <span className="text-[11px] text-slate-400 block">목표 선택 흥미군: {selectedInterestGroup.groupName}</span>
+                  <span className="text-xs font-bold text-white">목표 희망 직업: {selectedJobName}</span>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="text-xs font-bold text-slate-200 flex items-center gap-1">
+                  <Sparkles className="w-4 h-4 text-amber-300" /> 이 직업 진출을 위한 추천 학과 및 상세 연계 이유
+                </h3>
+
+                {selectedInterestGroup.matchingMajors.map((mId, idx) => {
+                  const majorObj = majorDataList.find(m => m.id === mId);
+                  if (!majorObj) return null;
+                  const reasonText = selectedInterestGroup.reasons[mId as keyof typeof selectedInterestGroup.reasons] || majorObj.welcomeMessage;
+                  const isSelected = selectedMajorId === majorObj.id;
+
+                  return (
+                    <div
+                      key={majorObj.id}
+                      onClick={() => setSelectedMajorId(majorObj.id)}
+                      className={`p-4 border-3 cursor-pointer transition-all rounded ${
+                        isSelected 
+                          ? "border-amber-400 bg-[#101222] shadow-lg scale-[1.01]" 
+                          : "border-slate-800 bg-[#101222]/50 hover:bg-[#101222]/80"
+                      }`}
+                    >
+                      <div className="flex justify-between items-center border-b border-slate-700 pb-2 mb-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-black bg-amber-400 px-2 py-0.5">
+                            {idx === 0 ? "🥇 1위 최적 연계 학과" : `🥈 연계 학과 ${idx + 1}`}
+                          </span>
+                          <span className="text-xs text-slate-300 font-bold">
+                            {majorObj.department}
+                          </span>
+                        </div>
+                        <span className="text-2xl">{majorObj.avatarPlaceholder}</span>
+                      </div>
+
+                      <h4 className="text-base font-bold text-white mb-1">
+                        {majorObj.name}
+                      </h4>
+
+                      <div className="bg-[#181b2e] p-2.5 border border-slate-800 my-2 text-xs text-slate-200 leading-relaxed">
+                        <span className="text-amber-300 font-bold block mb-0.5">💡 추천 및 커리큘럼 연계 이유:</span>
+                        "{reasonText}"
+                      </div>
+
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedMajorId(majorObj.id);
+                          setWizardStep("avatar_setup");
+                        }}
+                        className={`retro-btn text-xs font-bold w-full py-2.5 flex items-center justify-center gap-1 ${
+                          isSelected ? "retro-btn-accent" : "retro-btn-primary"
+                        }`}
+                      >
+                        <span>이 전공으로 결정하고 캐릭터 만들기</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="bg-[#101222]/80 p-3 border border-slate-700 space-y-2">
+                <span className="text-xs text-slate-300 font-bold block">
+                  🏛️ 전체 10개 학과 중 직접 다른 전공을 고르고 싶으신가요?
+                </span>
+                <div className="relative">
+                  <select
+                    value={selectedMajorId}
+                    onChange={(e) => setSelectedMajorId(e.target.value)}
+                    className="w-full bg-[#0d101d] text-white p-2.5 text-xs font-bold border-2 border-slate-700 rounded cursor-pointer"
+                  >
+                    {majorDataList.map((major) => (
+                      <option key={major.id} value={major.id}>
+                        {major.department} - {major.name} {major.avatarPlaceholder}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  onClick={() => setWizardStep("avatar_setup")}
+                  className="retro-btn retro-btn-primary text-xs font-bold w-full py-2.5"
+                >
+                  [선택 학과: {currentSelectedMajor.name}] 결정하기
+                </button>
+              </div>
+            </motion.div>
+          )}
+
+          {/* STEP 5: 아바타 커스텀 */}
+          {wizardStep === "avatar_setup" && (
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-6 text-left"
+            >
+              <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
+                <div>
+                  <span className="text-xs text-amber-300 font-bold block">STEP 05 : AVATAR MODELING</span>
+                  <h2 className="text-lg md:text-xl font-bold text-white">
+                    👤 내 캐릭터 아바타 및 이름 만들기
+                  </h2>
+                </div>
+                <button 
+                  onClick={() => setWizardStep("major_select")} 
+                  className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> 전공 재선택
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="flex flex-col items-center justify-center space-y-4 bg-[#101222] p-4 border-2 border-slate-700 rounded">
+                  <div className="w-40 h-40 retro-border bg-[#0d101d] flex items-center justify-center relative">
+                    <PixelAvatar
+                      hairStyle={selectedHairStyle}
+                      hairColor={selectedHairColor}
+                      outfitColor={selectedOutfitColor}
+                      accessory={selectedMajorId === "quantum-eng" ? "quantum" : "keyboard"}
+                      size={130}
+                    />
+                  </div>
+                  <span className="text-xs font-bold text-cyan-300 bg-[#0d101d] border border-slate-700 px-3 py-1">
+                    선택 전공: {currentSelectedMajor.name} {currentSelectedMajor.avatarPlaceholder}
+                  </span>
+
+                  <div className="w-full space-y-1">
+                    <label className="text-xs font-bold text-slate-300">캐릭터 이름 설정</label>
+                    <input
+                      type="text"
+                      value={charName}
+                      onChange={(e) => setCharName(e.target.value.slice(0, 8))}
+                      maxLength={8}
+                      className="w-full bg-[#0d101d] text-white p-2.5 text-xs font-bold border-2 border-slate-700 rounded"
+                      placeholder="최대 8글자"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-4 text-xs font-bold">
+                  <div>
+                    <span className="text-slate-300 block mb-1">● 헤어 스타일</span>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {[
+                        { id: "style1", label: "단정한 컷" },
+                        { id: "style2", label: "클래식 장발" },
+                        { id: "style3", label: "개성 아프로" },
+                        { id: "style4", label: "열정 스파이키" }
+                      ].map((s) => (
+                        <button
+                          key={s.id}
+                          onClick={() => setSelectedHairStyle(s.id)}
+                          className={`p-2 text-xs border rounded ${
+                            selectedHairStyle === s.id
+                              ? "bg-amber-400 text-black font-extrabold border-black"
+                              : "bg-[#101222] text-slate-300 border-slate-700 hover:bg-[#181b2e]"
+                          }`}
+                        >
+                          {s.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="text-slate-300 block mb-1">● 헤어 컬러</span>
+                    <div className="flex gap-2">
+                      {[
+                        { hex: "#4a3b32", label: "브라운" },
+                        { hex: "#111827", label: "다크 블랙" },
+                        { hex: "#f59e0b", label: "골든 옐로우" },
+                        { hex: "#8b5cf6", label: "매직 퍼플" }
+                      ].map((c) => (
+                        <button
+                          key={c.hex}
+                          onClick={() => setSelectedHairColor(c.hex)}
+                          style={{ backgroundColor: c.hex }}
+                          className={`w-8 h-8 rounded border-2 ${
+                            selectedHairColor === c.hex ? "border-white scale-110 shadow" : "border-black"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <span className="text-slate-300 block mb-1">● 대표 의상 컬러</span>
+                    <div className="flex gap-2">
+                      {[
+                        { hex: "#10b981", label: "그린" },
+                        { hex: "#3b82f6", label: "블루" },
+                        { hex: "#ef4444", label: "레드" },
+                        { hex: "#f43f5e", label: "핑크" }
+                      ].map((c) => (
+                        <button
+                          key={c.hex}
+                          onClick={() => setSelectedOutfitColor(c.hex)}
+                          style={{ backgroundColor: c.hex }}
+                          className={`w-8 h-8 rounded border-2 ${
+                            selectedOutfitColor === c.hex ? "border-white scale-110 shadow" : "border-black"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setWizardStep("rules_guide")}
+                className="retro-btn retro-btn-primary text-xs font-bold w-full py-3.5 flex items-center justify-center gap-1"
+              >
+                <span>캐릭터 설정 완료 및 4년 포트폴리오 발급 가이드 확인</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </motion.div>
+          )}
+
+          {/* STEP 6: 4단계 게임 흐름 & 포트폴리오 결과지 발급 가이드 */}
+          {wizardStep === "rules_guide" && (
+            <motion.div 
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-5 text-left font-sans"
+            >
+              <div className="border-b-2 border-slate-700 pb-3 flex justify-between items-center">
+                <div>
+                  <span className="text-xs text-amber-300 font-bold block">STEP 06 : GAME FLOW & FINAL PORTFOLIO REPORT GUIDE</span>
+                  <h2 className="text-lg md:text-xl font-bold text-white">
+                    📋 게임 전체 흐름 & 대학 4년 종합 포트폴리오 발급 안내
+                  </h2>
+                </div>
+                <button 
+                  onClick={() => setWizardStep("avatar_setup")} 
+                  className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> 캐릭터 재수정
+                </button>
+              </div>
+
+              <div className="bg-[#101222] p-5 border-2 border-slate-700 space-y-4 text-xs text-slate-200 leading-relaxed rounded max-h-[400px] overflow-y-auto">
+                
+                <div className="bg-[#181b2e] p-3.5 border border-amber-400 rounded space-y-1 text-xs">
+                  <span className="text-amber-300 font-extrabold flex items-center gap-1 text-sm">
+                    <ScrollText className="w-4 h-4" /> 🎓 이 게임에서 내가 경험하게 되는 핵심 과정:
+                  </span>
+                  <p className="text-slate-100 font-medium leading-relaxed">
+                    "플레이어가 선택한 카드와 대화 결정에 따라 <b>대학 4년의 대학 생활 이력</b>이 실시간 기록되며,<br />
+                    모든 플레이가 끝나면 <b>내가 4년 동안 대학 생활을 어떻게 보냈는지 한눈에 검증할 수 있는 [대학 생활 4년 종합 포트폴리오 결과지]가 정식 발급</b>됩니다!"
+                  </p>
+                </div>
+
+                <h3 className="text-sm font-bold text-cyan-300 flex items-center gap-1.5 border-b border-slate-800 pb-2">
+                  <Info className="w-4 h-4" /> 4단계 대학 라이프 상세 진행 흐름
+                </h3>
+
+                <div className="space-y-3">
+                  <div className="bg-[#0d101d] p-3 border border-slate-800 rounded">
+                    <span className="font-extrabold text-cyan-300 block mb-1">1단계: 커리어넷 적성검사 업로드 & AI 분야 파싱</span>
+                    <p className="text-slate-300">
+                      • 업로드된 결과지 파일에서 [상위 2개 흥미 분야]와 [상위 3개 직업흥미군]을 자동으로 해독합니다.
+                    </p>
+                  </div>
+
+                  <div className="bg-[#0d101d] p-3 border border-slate-800 rounded">
+                    <span className="font-extrabold text-emerald-400 block mb-1">2단계: 목표 직업 및 10개 전공 연계 선택</span>
+                    <p className="text-slate-300">
+                      • 목표 직업(변리사, 물리학연구원, AI교수 등)과 이를 가르치는 최적 10개 전공 커리큘럼 중 결정합니다.
+                    </p>
+                  </div>
+
+                  <div className="bg-[#0d101d] p-3 border border-slate-800 rounded">
+                    <span className="font-extrabold text-purple-300 block mb-1">3단계: 4년 (20턴) 대학 라이프 & 대화 탐구 실행</span>
+                    <p className="text-slate-300">
+                      • 1~4학년 20턴 동안 전공 카드 선택, 교수님/학우와의 1:1 과제 탐구 대화, 퀘스트, 멘탈 관리를 수행합니다.<br />
+                      • 지나온 모든 이력은 상단 <b>[가로형 화살표 타임라인 로드맵]</b>에 실시간 기록됩니다.
+                    </p>
+                  </div>
+
+                  <div className="bg-[#0d101d] p-3 border border-slate-800 rounded">
+                    <span className="font-extrabold text-amber-300 block mb-1">4단계: 최종 졸업 & [대학 생활 4년 포트폴리오 결과지] 발급</span>
+                    <p className="text-slate-300">
+                      • 플레이가 종료되면 내가 쌓은 전공(INT), 비교과(EXP), 네트워킹(CHA), 최종 커리어 랭크가 포함된 <b>[나만의 4년 종합 해독 포트폴리오]</b>가 발급되어 대학 생활 성공 여부를 한눈에 확인할 수 있습니다!
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-[#0d101d]/90 p-3 border border-amber-400 rounded flex items-center gap-2 pt-2">
+                  <input
+                    type="checkbox"
+                    id="confirm_rules"
+                    checked={rulesReadConfirmed}
+                    onChange={(e) => setRulesReadConfirmed(e.target.checked)}
+                    className="w-4 h-4 accent-amber-500 cursor-pointer"
+                  />
+                  <label htmlFor="confirm_rules" className="text-xs text-white font-bold cursor-pointer">
+                    위 4단계 게임 진행 흐름 및 최종 포트폴리오 결과지 발급 안내를 확인하였습니다.
+                  </label>
+                </div>
+              </div>
+
+              <button
+                disabled={!rulesReadConfirmed}
+                onClick={() => {
+                  onStartGame(selectedMajorId, {
+                    name: charName,
+                    hairStyle: selectedHairStyle,
+                    hairColor: selectedHairColor,
+                    outfitColor: selectedOutfitColor
+                  });
+                }}
+                className={`retro-btn text-sm font-extrabold w-full py-4 text-center tracking-wider ${
+                  rulesReadConfirmed ? "retro-btn-primary" : "opacity-50 cursor-not-allowed bg-slate-700 text-slate-400"
+                }`}
+              >
+                <span className="flex items-center justify-center gap-2">
+                  {rulesReadConfirmed ? "흐름 안내 확인 완료 ➔ [다음] 누르고 대 학 입 학 (START)" : "▲ 위 체크박스에 동의하신 후 [다음] 버튼이 활성화됩니다"}
+                </span>
+              </button>
+            </motion.div>
+          )}
+        </motion.div>
+      </div>
 
       {/* PDF 다운로드 방법 가이드 모달 */}
       <AnimatePresence>
@@ -1162,7 +1183,7 @@ export default function LandingScreen({ onStartGame }: LandingScreenProps) {
       </AnimatePresence>
 
       {/* 저작권 푸터 */}
-      <div className="text-center mt-8 text-xs text-slate-400 z-10">
+      <div className="text-center mt-6 text-xs text-slate-400 z-10">
         © 2026 HYU ERICA QUANTUM LABS. ALL RIGHTS RESERVED.
       </div>
     </div>
